@@ -1,0 +1,29 @@
+# A deliberately broken figure list. Run it to see the checks catch common mistakes:
+#   python -m figkit examples/broken_figures.yaml --out output_broken
+style_guide: ../style_guide.yaml
+
+figures:
+  - id: missing_units_and_caption
+    type: bar_ci
+    data: ../data/benchmark_scores.csv
+    x: benchmark
+    y: score_pct
+    series: model
+    ci_low: ci_low_pct
+    ci_high: ci_high_pct
+    title: Accuracy by benchmark
+    x_label: Benchmark (task suite)
+    y_label: Accuracy            # no unit
+    # no caption, no source
+
+  - id: wrong_column_name
+    type: line
+    data: ../data/scaling.csv
+    x: compute                   # column does not exist
+    y: score_pct
+    series: family
+    title: Scaling
+    x_label: Training compute (FLOP)
+    y_label: Score (%)
+    caption: Score against compute.
+    source: Synthetic data

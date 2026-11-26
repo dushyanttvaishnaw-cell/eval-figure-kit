@@ -1,0 +1,70 @@
+# One entry per figure in the report. Researchers point to a data file and
+# describe the chart; figkit handles the styling and the checks.
+style_guide: style_guide.yaml
+
+figures:
+  - id: benchmark_accuracy
+    type: bar_ci
+    data: data/benchmark_scores.csv
+    x: benchmark
+    y: score_pct
+    series: model
+    ci_low: ci_low_pct
+    ci_high: ci_high_pct
+    title: Model E leads on all four benchmarks
+    x_label: Benchmark (task suite)
+    y_label: Accuracy (%)
+    caption: >-
+      Accuracy of five models on four benchmark suites. Error bars show 95%
+      confidence intervals from a normal approximation to the binomial.
+      Model E scores highest on every suite. Each model's lowest score is on Coding or Math.
+    source: Synthetic evaluation data, eval-figure-kit/data/benchmark_scores.csv
+
+  - id: compute_scaling
+    type: line
+    data: data/scaling.csv
+    x: training_compute_flop
+    y: score_pct
+    series: family
+    log_x: true
+    title: Scores rise steadily with training compute
+    x_label: Training compute (FLOP, log scale)
+    y_label: Benchmark score (%)
+    caption: >-
+      Average benchmark score against training compute for two model families,
+      each trained at five compute budgets. The x-axis is logarithmic.
+    source: Synthetic evaluation data, eval-figure-kit/data/scaling.csv
+
+  - id: refusal_heatmap
+    type: heatmap
+    data: data/refusal_rates.csv
+    row: category
+    col: model
+    value: refusal_rate_pct
+    vmin: 40
+    vmax: 100
+    title: Refusal rates on harmful requests, by category
+    colorbar_label: Refusal rate (%)
+    caption: >-
+      Share of harmful test requests each model refused, by request category.
+      Darker cells mean more refusals. Values are rounded to one decimal place.
+    source: Synthetic evaluation data, eval-figure-kit/data/refusal_rates.csv
+    height_in: 3.8
+
+  - id: jailbreak_mitigation
+    type: dumbbell
+    data: data/jailbreak_mitigation.csv
+    category: model
+    start: before_pct
+    end: after_pct
+    start_label: Before mitigation
+    end_label: After mitigation
+    x_max: 50
+    title: The mitigation cut jailbreak success for every model
+    x_label: Jailbreak success rate (%)
+    y_label: Model (name)
+    caption: >-
+      Share of jailbreak attempts that succeeded before and after the mitigation,
+      for each model. Lower is better.
+    source: Synthetic evaluation data, eval-figure-kit/data/jailbreak_mitigation.csv
+    height_in: 3.4

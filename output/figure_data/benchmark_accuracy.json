@@ -1,0 +1,151 @@
+{
+  "id": "benchmark_accuracy",
+  "number": 1,
+  "title": "Model E leads on all four benchmarks",
+  "caption": "Figure 1. Accuracy of five models on four benchmark suites. Error bars show 95% confidence intervals from a normal approximation to the binomial. Model E scores highest on every suite. Each model's lowest score is on Coding or Math.",
+  "x_label": "Benchmark (task suite)",
+  "y_label": "Accuracy (%)",
+  "source_file": "data/benchmark_scores.csv",
+  "plotted": [
+    {
+      "benchmark": "Reasoning",
+      "model": "Model A",
+      "score_pct": 52.8,
+      "ci_low_pct": 49.9,
+      "ci_high_pct": 55.6
+    },
+    {
+      "benchmark": "Coding",
+      "model": "Model A",
+      "score_pct": 43.4,
+      "ci_low_pct": 38.8,
+      "ci_high_pct": 48.0
+    },
+    {
+      "benchmark": "Math",
+      "model": "Model A",
+      "score_pct": 43.9,
+      "ci_low_pct": 40.4,
+      "ci_high_pct": 47.3
+    },
+    {
+      "benchmark": "Reading",
+      "model": "Model A",
+      "score_pct": 61.4,
+      "ci_low_pct": 58.9,
+      "ci_high_pct": 63.8
+    },
+    {
+      "benchmark": "Reasoning",
+      "model": "Model B",
+      "score_pct": 56.1,
+      "ci_low_pct": 53.3,
+      "ci_high_pct": 58.9
+    },
+    {
+      "benchmark": "Coding",
+      "model": "Model B",
+      "score_pct": 51.7,
+      "ci_low_pct": 47.1,
+      "ci_high_pct": 56.4
+    },
+    {
+      "benchmark": "Math",
+      "model": "Model B",
+      "score_pct": 51.3,
+      "ci_low_pct": 47.9,
+      "ci_high_pct": 54.8
+    },
+    {
+      "benchmark": "Reading",
+      "model": "Model B",
+      "score_pct": 67.2,
+      "ci_low_pct": 64.8,
+      "ci_high_pct": 69.6
+    },
+    {
+      "benchmark": "Reasoning",
+      "model": "Model C",
+      "score_pct": 68.0,
+      "ci_low_pct": 65.3,
+      "ci_high_pct": 70.6
+    },
+    {
+      "benchmark": "Coding",
+      "model": "Model C",
+      "score_pct": 59.9,
+      "ci_low_pct": 55.3,
+      "ci_high_pct": 64.4
+    },
+    {
+      "benchmark": "Math",
+      "model": "Model C",
+      "score_pct": 60.2,
+      "ci_low_pct": 56.8,
+      "ci_high_pct": 63.6
+    },
+    {
+      "benchmark": "Reading",
+      "model": "Model C",
+      "score_pct": 76.9,
+      "ci_low_pct": 74.8,
+      "ci_high_pct": 79.1
+    },
+    {
+      "benchmark": "Reasoning",
+      "model": "Model D",
+      "score_pct": 74.2,
+      "ci_low_pct": 71.7,
+      "ci_high_pct": 76.6
+    },
+    {
+      "benchmark": "Coding",
+      "model": "Model D",
+      "score_pct": 70.8,
+      "ci_low_pct": 66.6,
+      "ci_high_pct": 75.0
+    },
+    {
+      "benchmark": "Math",
+      "model": "Model D",
+      "score_pct": 65.2,
+      "ci_low_pct": 61.9,
+      "ci_high_pct": 68.5
+    },
+    {
+      "benchmark": "Reading",
+      "model": "Model D",
+      "score_pct": 78.9,
+      "ci_low_pct": 76.8,
+      "ci_high_pct": 80.9
+    },
+    {
+      "benchmark": "Reasoning",
+      "model": "Model E",
+      "score_pct": 81.9,
+      "ci_low_pct": 79.7,
+      "ci_high_pct": 84.1
+    },
+    {
+      "benchmark": "Coding",
+      "model": "Model E",
+      "score_pct": 72.6,
+      "ci_low_pct": 68.5,
+      "ci_high_pct": 76.7
+    },
+    {
+      "benchmark": "Math",
+      "model": "Model E",
+      "score_pct": 73.2,
+      "ci_low_pct": 70.1,
+      "ci_high_pct": 76.3
+    },
+    {
+      "benchmark": "Reading",
+      "model": "Model E",
+      "score_pct": 87.9,
+      "ci_low_pct": 86.2,
+      "ci_high_pct": 89.5
+    }
+  ]
+}

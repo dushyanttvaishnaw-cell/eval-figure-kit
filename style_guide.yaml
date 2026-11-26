@@ -1,0 +1,38 @@
+# Report figure style guide. Every chart built by figkit reads from this file,
+# so changing a value here restyles every figure in the report at once.
+name: Eval Report Figures
+version: 1.0
+
+canvas:
+  background: "#FFFFFF"
+  width_in: 7.0          # full text-column width
+  height_in: 4.2
+  dpi: 200
+
+type:
+  family: ["Inter", "Helvetica Neue", "Arial", "DejaVu Sans"]
+  title_size: 13
+  label_size: 10
+  tick_size: 9
+  note_size: 8
+  text_color: "#1F2330"
+  muted_color: "#5B6170"
+
+# Categorical palette, in the order series are assigned.
+# Chosen so every pair stays distinguishable under protanopia, deuteranopia
+# and tritanopia simulation, and every color has >= 3:1 contrast on white.
+palette:
+  categorical: ["#3B3B98", "#D55E00", "#1B7F6B", "#CC79A7", "#7A5195"]
+  sequential: ["#EEF0FA", "#C5CAEB", "#8C93D3", "#5A5FB0", "#3B3B98", "#23235E"]
+  neutral: "#9AA0AC"
+  grid: "#E3E5EA"
+
+rules:
+  max_title_chars: 90
+  require_units_in_axis_labels: true     # e.g. "Accuracy (%)"
+  require_legend_when_series_gt: 1
+  min_contrast_vs_background: 3.0        # WCAG 2.1 non-text contrast
+  min_cvd_delta_e: 12.0                  # min CIE76 distance between series colors under color-blind simulation
+  caption_prefix: "Figure"
+  decimals:
+    percent: 1
