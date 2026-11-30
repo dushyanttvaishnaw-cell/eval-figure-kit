@@ -1,70 +1,99 @@
-# One entry per figure in the report. Researchers point to a data file and
-# describe the chart; figkit handles the styling and the checks.
+# One entry per figure. Each points to a CSV made by scripts/prepare_figure_data.py
+# from Epoch AI's benchmark data (data/epoch/). figkit handles style and checks.
 style_guide: style_guide.yaml
 
 figures:
-  - id: benchmark_accuracy
+  - id: fig1_scores_with_ci
     type: bar_ci
-    data: data/benchmark_scores.csv
+    data: data/figures/fig1_scores_with_ci.csv
     x: benchmark
     y: score_pct
     series: model
     ci_low: ci_low_pct
     ci_high: ci_high_pct
-    title: Model E leads on all four benchmarks
-    x_label: Benchmark (task suite)
+    title: GPT-5 (high) scores highest of these five models on all three tests
+    x_label: Benchmark (Epoch AI run)
     y_label: Accuracy (%)
     caption: >-
-      Accuracy of five models on four benchmark suites. Error bars show 95%
-      confidence intervals from a normal approximation to the binomial.
-      Model E scores highest on every suite. Each model's lowest score is on Coding or Math.
-    source: Synthetic evaluation data, eval-figure-kit/data/benchmark_scores.csv
+      Accuracy of five reasoning models released in 2025 on three tests run by Epoch AI.
+      Error bars are 95% intervals (score plus or minus 1.96 standard errors, as reported by Epoch AI).
+      On MATH Level 5, four of the five models score above 96%, so the test barely separates them;
+      OTIS Mock AIME has wider intervals because it has far fewer questions.
+    source: Epoch AI, Capabilities & benchmarking (CC BY 4.0), accessed Nov 29, 2026
 
-  - id: compute_scaling
+  - id: fig2_frontier_over_time
     type: line
-    data: data/scaling.csv
+    step: true
+    data: data/figures/fig2_frontier_over_time.csv
+    x: release_year
+    y: best_score_pct
+    series: organization
+    x_ticks: [2024, 2025, 2026]
+    x_min: 2024
+    y_min: 20
+    reference_lines:
+      - {y: 25, label: "Random guessing (25%)"}
+    title: Five labs' best GPQA Diamond scores ended 2026 within 4 points
+    x_label: Model release date (year)
+    y_label: Best score to date (%)
+    caption: >-
+      Each line is a company's best GPQA Diamond score among the models it had released by that date,
+      from January 2024 to November 2026, for five major AI companies. GPQA Diamond is a set of graduate-level science questions
+      with four answer choices, so random guessing scores 25%.
+    source: Epoch AI, Capabilities & benchmarking (CC BY 4.0), accessed Nov 29, 2026
+
+  - id: fig3_compute_vs_score
+    type: scatter
+    data: data/figures/fig3_compute_vs_score.csv
     x: training_compute_flop
     y: score_pct
-    series: family
+    series: release_year
+    id_column: base_model
+    sort_series: true
+    legend_title: Release year
     log_x: true
-    title: Scores rise steadily with training compute
+    y_min: 0
+    reference_lines:
+      - {y: 25, label: "Random guessing (25%)"}
+    title: At the same training compute, newer models score higher
     x_label: Training compute (FLOP, log scale)
-    y_label: Benchmark score (%)
+    y_label: GPQA Diamond accuracy (%)
     caption: >-
-      Average benchmark score against training compute for two model families,
-      each trained at five compute budgets. The x-axis is logarithmic.
-    source: Synthetic evaluation data, eval-figure-kit/data/scaling.csv
+      Each point is one model with a published training-compute estimate (82 models), showing its best
+      GPQA Diamond score across reasoning settings. Compute figures are Epoch AI's estimates, and
+      Epoch marks some of them as speculative.
+    source: Epoch AI, Capabilities & benchmarking (CC BY 4.0), accessed Nov 29, 2026
 
-  - id: refusal_heatmap
+  - id: fig4_best_by_org_year
     type: heatmap
-    data: data/refusal_rates.csv
-    row: category
-    col: model
-    value: refusal_rate_pct
+    data: data/figures/fig4_best_by_org_year.csv
+    row: organization
+    col: year
+    value: best_score_pct
     vmin: 40
     vmax: 100
-    title: Refusal rates on harmful requests, by category
-    colorbar_label: Refusal rate (%)
+    title: Every company's best GPQA Diamond score rose each year
+    colorbar_label: Best score that year (%)
     caption: >-
-      Share of harmful test requests each model refused, by request category.
-      Darker cells mean more refusals. Values are rounded to one decimal place.
-    source: Synthetic evaluation data, eval-figure-kit/data/refusal_rates.csv
+      Highest GPQA Diamond score among each company's models released in that calendar year.
+      2026 covers releases through November 20, 2026.
+    source: Epoch AI, Capabilities & benchmarking (CC BY 4.0), accessed Nov 29, 2026
     height_in: 3.8
 
-  - id: jailbreak_mitigation
+  - id: fig5_reasoning_effort
     type: dumbbell
-    data: data/jailbreak_mitigation.csv
+    data: data/figures/fig5_reasoning_effort.csv
     category: model
-    start: before_pct
-    end: after_pct
-    start_label: Before mitigation
-    end_label: After mitigation
-    x_max: 50
-    title: The mitigation cut jailbreak success for every model
-    x_label: Jailbreak success rate (%)
-    y_label: Model (name)
+    start: low_effort_pct
+    end: high_effort_pct
+    start_label: Lowest reasoning setting
+    end_label: Highest reasoning setting
+    x_max: 100
+    title: More reasoning raised AIME scores by 14 to 62 points
+    x_label: OTIS Mock AIME accuracy (%)
+    y_label: Model (Epoch AI model version)
     caption: >-
-      Share of jailbreak attempts that succeeded before and after the mitigation,
-      for each model. Lower is better.
-    source: Synthetic evaluation data, eval-figure-kit/data/jailbreak_mitigation.csv
-    height_in: 3.4
+      Each row is one model run at its lowest reasoning setting ("none" or "minimal") and its highest
+      ("high", "xhigh" or "max"), for the 10 most recently released models Epoch AI tested both ways.
+    source: Epoch AI, Capabilities & benchmarking (CC BY 4.0), accessed Nov 29, 2026
+    height_in: 4.4

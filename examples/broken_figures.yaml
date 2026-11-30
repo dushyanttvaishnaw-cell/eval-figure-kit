@@ -5,25 +5,25 @@ style_guide: ../style_guide.yaml
 figures:
   - id: missing_units_and_caption
     type: bar_ci
-    data: ../data/benchmark_scores.csv
+    data: ../data/figures/fig1_scores_with_ci.csv
     x: benchmark
     y: score_pct
     series: model
     ci_low: ci_low_pct
     ci_high: ci_high_pct
     title: Accuracy by benchmark
-    x_label: Benchmark (task suite)
+    x_label: Benchmark (Epoch AI run)
     y_label: Accuracy            # no unit
     # no caption, no source
 
   - id: wrong_column_name
     type: line
-    data: ../data/scaling.csv
-    x: compute                   # column does not exist
-    y: score_pct
-    series: family
-    title: Scaling
-    x_label: Training compute (FLOP)
-    y_label: Score (%)
-    caption: Score against compute.
-    source: Synthetic data
+    data: ../data/figures/fig2_frontier_over_time.csv
+    x: release_date_decimal      # column does not exist
+    y: best_score_pct
+    series: organization
+    title: Best score over time
+    x_label: Release date (year)
+    y_label: Best score (%)
+    caption: Best GPQA Diamond score over time.
+    source: Epoch AI

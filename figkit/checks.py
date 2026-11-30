@@ -62,7 +62,7 @@ def check_data(spec, df):
         if len(bad):
             out.append(Issue(fid, "error", "interval", f"{len(bad)} row(s) where the estimate is outside its confidence interval."))
     keys = [spec[k] for k in ("x", "series", "row", "col", "category") if spec.get(k)]
-    if keys and spec["type"] != "line" and df.duplicated(subset=keys).any():
+    if keys and spec["type"] not in ("line", "scatter") and df.duplicated(subset=keys).any():
         out.append(Issue(fid, "error", "duplicates", f"Duplicate rows for the same {' + '.join(keys)}."))
     return out
 

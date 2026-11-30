@@ -22,7 +22,7 @@ from .style import apply_style, load_style
 
 
 def _colors_for(spec, df, style):
-    if spec["type"] in ("bar_ci", "line"):
+    if spec["type"] in ("bar_ci", "line", "scatter"):
         n = df[spec["series"]].nunique()
         return style["palette"]["categorical"][:n]
     if spec["type"] == "dumbbell":
@@ -40,7 +40,7 @@ def build_figure(spec, number, style, root, out):
     c = style["canvas"]
     fig, ax = plt.subplots(figsize=(spec.get("width_in", c["width_in"]), spec.get("height_in", c["height_in"])))
     plotted = CHARTS[spec["type"]](ax, df, spec, style)
-    ax.set_title(spec.get("title", ""), pad=30 if spec["type"] == "bar_ci" else 12)
+    ax.set_title(spec.get("title", ""), pad={"bar_ci": 46, "scatter": 46, "dumbbell": 30}.get(spec["type"], 12))
     if spec["type"] != "heatmap":
         ax.set_xlabel(spec.get("x_label", ""))
         ax.set_ylabel(spec.get("y_label", ""))
@@ -53,7 +53,7 @@ def build_figure(spec, number, style, root, out):
     plt.close(fig)
 
     caption = f"{style['rules']['caption_prefix']} {number}. {spec.get('caption', '').strip()}"
-    record = {"id": spec["id"], "number": number, "title": spec.get("title"), "caption": caption,
+    record = {"id": spec["id"], "type": spec["type"], "number": number, "title": spec.get("title"), "caption": caption,
               "x_label": spec.get("x_label"), "y_label": spec.get("y_label") or spec.get("colorbar_label"),
               "source_file": spec["data"], "plotted": plotted}
     (out / "figure_data" / f"{spec['id']}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")

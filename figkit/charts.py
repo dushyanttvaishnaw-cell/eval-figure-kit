@@ -35,28 +35,74 @@ def bar_ci(ax, df, spec, style):
     ax.set_xticks(np.arange(len(cats)), cats)
     ax.grid(axis="x", visible=False)
     ax.set_ylim(0, spec.get("y_max", 100))
-    ax.legend(ncols=min(len(series), 5), loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
+    ax.legend(ncols=min(len(series), 3), loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
     return plotted
 
 
 def line(ax, df, spec, style):
-    """Lines with markers and direct labels at the line ends (no separate legend box)."""
+    """Lines (optionally as steps) with direct labels at the line ends instead of a legend box."""
     x, y, s = spec["x"], spec["y"], spec["series"]
     series = list(dict.fromkeys(df[s]))
     colors = _series_colors(style, len(series))
-    plotted = []
-    ends = []
+    plotted, ends = [], []
     for name, color in zip(series, colors):
         sub = df[df[s] == name].sort_values(x)
-        ax.plot(sub[x], sub[y], color=color, marker="o", markersize=4.5, linewidth=2, zorder=3)
-        last = sub.iloc[-1]
-        ends.append([float(last[y]), name, color, float(last[x])])
-        plotted += [{x: float(a), s: name, y: float(b)} for a, b in zip(sub[x], sub[y])]
+        xs, ys = sub[x].to_numpy(), sub[y].to_numpy()
+        if spec.get("step"):
+            ax.step(xs, ys, where="post", color=color, linewidth=2, zorder=3)
+            ax.plot(xs, ys, "o", color=color, markersize=3.2, zorder=4)
+        else:
+            ax.plot(xs, ys, color=color, marker="o", markersize=4.5, linewidth=2, zorder=3)
+        ends.append([float(ys[-1]), name, color, float(xs[-1])])
+        plotted += [{x: float(a), s: name, y: float(b)} for a, b in zip(xs, ys)]
     if spec.get("log_x"):
         ax.set_xscale("log")
-    ax.set_ylim(0, spec.get("y_max", 100))
-    ax.margins(x=0.14)
+    if spec.get("x_ticks"):
+        ax.set_xticks(spec["x_ticks"], [str(v) for v in spec["x_ticks"]])
+    ax.set_ylim(spec.get("y_min", 0), spec.get("y_max", 100))
+    for ref in spec.get("reference_lines", []):
+        _reference_line(ax, ref, style)
+    ax.margins(x=0.02)
+    left = spec.get("x_min", ax.get_xlim()[0])
+    ax.set_xlim(left, ax.get_xlim()[1] + (ax.get_xlim()[1] - left) * 0.16)
     _place_end_labels(ax, ends, style)
+    return plotted
+
+
+def _reference_line(ax, ref, style):
+    """A labeled horizontal line, e.g. the random-guessing baseline."""
+    ax.axhline(ref["y"], color=style["palette"]["neutral"], linestyle="--", linewidth=1, zorder=1)
+    ax.annotate(ref["label"], (0, ref["y"]), xycoords=("axes fraction", "data"), xytext=(4, 4),
+                textcoords="offset points", color=style["type"]["muted_color"], fontsize=style["type"]["note_size"])
+
+
+def scatter(ax, df, spec, style):
+    """Points colored by a category, with optional log-scale x and labels for named points."""
+    x, y, s = spec["x"], spec["y"], spec["series"]
+    series = sorted(df[s].astype(str).unique()) if spec.get("sort_series") else list(dict.fromkeys(df[s].astype(str)))
+    colors = _series_colors(style, len(series))
+    plotted = []
+    for name, color in zip(series, colors):
+        sub = df[df[s].astype(str) == name]
+        ax.scatter(sub[x], sub[y], s=26, color=color, alpha=0.9, edgecolor="white", linewidth=0.5, label=name, zorder=3)
+        ids = sub[spec["id_column"]] if spec.get("id_column") else [None] * len(sub)
+        for a, b, i in zip(sub[x], sub[y], ids):
+            rec = {x: float(a), s: name, y: float(b)}
+            if i is not None:
+                rec[spec["id_column"]] = i
+            plotted.append(rec)
+    lab = spec.get("label_points")
+    if lab:
+        for _, r in df[df[lab["column"]].isin(lab["values"])].iterrows():
+            ax.annotate(r[lab["column"]], (r[x], r[y]), xytext=(5, 4), textcoords="offset points",
+                        fontsize=style["type"]["note_size"], color=style["type"]["text_color"])
+    if spec.get("log_x"):
+        ax.set_xscale("log")
+    ax.set_ylim(spec.get("y_min", 0), spec.get("y_max", 100))
+    for ref in spec.get("reference_lines", []):
+        _reference_line(ax, ref, style)
+    ax.legend(ncols=len(series), loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2,
+              title=spec.get("legend_title"), title_fontsize=style["type"]["tick_size"], alignment="left")
     return plotted
 
 
@@ -67,12 +113,13 @@ def _place_end_labels(ax, ends, style, min_gap_pt=None):
     lo, hi = ax.get_ylim()
     ax_h_pt = ax.get_position().height * ax.figure.get_figheight() * 72
     to_pt = ax_h_pt / (hi - lo)
-    ends.sort(key=lambda e: e[0])
+    # stack labels downward from the highest line end so they stay inside the plot
+    ends.sort(key=lambda e: e[0], reverse=True)
     placed = []
     for yv, *_ in ends:
         p = (yv - lo) * to_pt
-        if placed and p - placed[-1] < min_gap_pt:
-            p = placed[-1] + min_gap_pt
+        if placed and placed[-1] - p < min_gap_pt:
+            p = placed[-1] - min_gap_pt
         placed.append(p)
     for (yv, name, color, xv), p in zip(ends, placed):
         ax.annotate(name, (xv, yv), xytext=(8, p - (yv - lo) * to_pt), textcoords="offset points",
@@ -120,9 +167,10 @@ def dumbbell(ax, df, spec, style):
     ax.scatter(d[b], ys, color=cb, s=46, zorder=3, label=spec.get("end_label", b))
     ax.set_yticks(ys, d[cat])
     ax.grid(axis="y", visible=False)
-    ax.set_xlim(0, spec.get("x_max", 100))
-    ax.legend(ncols=2, loc="lower right")
+    ax.set_xlim(spec.get("x_min", 0), spec.get("x_max", 100) * 1.02)
+    ax.set_xticks([v for v in ax.get_xticks() if v <= spec.get("x_max", 100)])
+    ax.legend(ncols=2, loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
     return [{cat: k, a: float(p), b: float(q)} for k, p, q in zip(df[cat], df[a], df[b])]
 
 
-CHARTS = {"bar_ci": bar_ci, "line": line, "heatmap": heatmap, "dumbbell": dumbbell}
+CHARTS = {"bar_ci": bar_ci, "line": line, "scatter": scatter, "heatmap": heatmap, "dumbbell": dumbbell}
