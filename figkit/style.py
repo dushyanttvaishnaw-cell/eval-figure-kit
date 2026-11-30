@@ -37,5 +37,6 @@ def apply_style(style):
         "figure.facecolor": c["background"],
         "axes.facecolor": c["background"],
         "savefig.facecolor": c["background"],
-        "svg.fonttype": "none",  # keep text as editable text in SVG (for Figma touch-ups)
+        "svg.fonttype": "none",
+        "svg.hashsalt": "figkit",  # stable element ids, so rebuilt SVGs are identical  # keep text as editable text in SVG (for Figma touch-ups)
     })

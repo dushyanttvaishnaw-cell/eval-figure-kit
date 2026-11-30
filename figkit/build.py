@@ -48,8 +48,9 @@ def build_figure(spec, number, style, root, out):
         fig.text(0.01, 0.01, f"Source: {spec['source']}", fontsize=style["type"]["note_size"],
                  color=style["type"]["muted_color"], ha="left", va="bottom")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    for ext in ("svg", "png"):
-        fig.savefig(out / "figures" / f"{spec['id']}.{ext}", dpi=c["dpi"])
+    # no timestamps in the files, so rebuilding unchanged figures changes nothing
+    fig.savefig(out / "figures" / f"{spec['id']}.svg", dpi=c["dpi"], metadata={"Date": None})
+    fig.savefig(out / "figures" / f"{spec['id']}.png", dpi=c["dpi"], metadata={"Software": None})
     plt.close(fig)
 
     caption = f"{style['rules']['caption_prefix']} {number}. {spec.get('caption', '').strip()}"

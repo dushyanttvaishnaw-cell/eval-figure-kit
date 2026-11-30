@@ -125,5 +125,6 @@ if __name__ == "__main__":
                      ("fig3_compute_vs_score", fig3_compute_vs_score), ("fig4_best_by_org_year", fig4_best_by_org_year),
                      ("fig5_reasoning_effort", fig5_reasoning_effort)]:
         df = fn()
-        df.to_csv(OUT / f"{name}.csv", index=False)
+        # fixed precision so the files are identical on every machine and pandas version
+        df.to_csv(OUT / f"{name}.csv", index=False, float_format="%.10g")
         print(f"{name}: {len(df)} rows")
